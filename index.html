@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Estate House Starter - A-Frame</title>
+    <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.5.4/dist/aframe-extras.min.js"></script>
+    <script src="script.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background: #101418;
+      }
+
+      .hud {
+        position: fixed;
+        z-index: 10;
+        top: 12px;
+        left: 12px;
+        padding: 10px 12px;
+        background: rgba(0, 0, 0, 0.58);
+        color: #e6f6ff;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        line-height: 1.4;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hud">
+      Estate: One Main House (5 rooms)<br>
+      Move: WASD | Look: Mouse drag<br>
+      Up/Down: Z / X<br>
+      Cars: 1 (Garage)
+    </div>
+
+    <a-scene
+      renderer="colorManagement: true; logarithmicDepthBuffer: true"
+      shadow="type: pcfsoft"
+      background="color: #cde8ff"
+    >
+      <a-assets>
+        <img
+          id="grassTexture"
+          src="https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/terrain/grasslight-big.jpg"
+          crossorigin="anonymous"
+        >
+        <img
+          id="roadTexture"
+          src="https://upload.wikimedia.org/wikipedia/commons/f/f4/Medium_grey_smooth_asphalt_road_seamless_texture.jpg"
+          crossorigin="anonymous"
+        >
+        <img id="houseFacadeTexture" src="assets/textures/house-facade.jpg" crossorigin="anonymous">
+        <img id="roomFloorTexture" src="texture/room.jpg" crossorigin="anonymous">
+        <img id="woodTexture" src="texture/wood-dark.jpg" crossorigin="anonymous">
+        <img id="sofaTexture" src="texture/leather-fabric.jpg" crossorigin="anonymous">
+        <img id="tileTexture" src="texture/floor-tiles.jpg" crossorigin="anonymous">
+        <img id="graniteTexture" src="texture/granite.jpg" crossorigin="anonymous">
+        <img id="ceilingTexture" src="texture/ceiling-plaster.jpg" crossorigin="anonymous">
+        <img id="concreteTexture" src="texture/concrete-wall.jpg" crossorigin="anonymous">
+        <img id="rugTexture" src="texture/rug-carpet.jpg" crossorigin="anonymous">
+        <img id="poolWaterTexture" src="texture/pool-water.jpg" crossorigin="anonymous">
+        <img id="poolTileTexture" src="texture/pool-tiles.jpg" crossorigin="anonymous">
+        <a-asset-item
+          id="estateTreeModel"
+          src="https://raw.githubusercontent.com/BabylonJS/Assets/master/meshes/villagePack/tree1/tree1.glb"
+        ></a-asset-item>
+        <a-asset-item id="parkedCarModel" src="models/car.gltf"></a-asset-item>
+        <a-asset-item id="modernCarModel" src="models/ferrari.glb"></a-asset-item>
+      </a-assets>
+
+      <a-entity
+        id="player-rig"
+        position="0 1.7 60"
+        wasd-controls="acceleration: 38"
+        vertical-controls="upKey: KeyZ; downKey: KeyX; speed: 7"
+      >
+        <a-camera look-controls camera="near: 0.1; far: 4000"></a-camera>
+      </a-entity>
+
+      <a-entity light="type: ambient; intensity: 0.82; color: #ffffff"></a-entity>
+      <a-entity
+        light="type: directional; intensity: 1.35; castShadow: true; shadowMapWidth: 2048; shadowMapHeight: 2048"
+        position="20 28 -8"
+      ></a-entity>
+      <a-sky color="#a9dbff"></a-sky>
+
+      <!-- Outside estate world (infinite look) -->
+      <a-plane
+        position="0 -0.03 0"
+        rotation="-90 0 0"
+        width="6000"
+        height="6000"
+        material="src: #grassTexture; repeat: 1500 1500; color: #84c874; roughness: 1; metalness: 0"
+      ></a-plane>
+      <a-box
+        position="0 0.09 1555"
+        width="10"
+        height="0.16"
+        depth="2890"
+        material="src: #roadTexture; repeat: 2 578; color: #747474; roughness: 1; metalness: 0"
+      ></a-box>
+
+      <!-- Estate ground (with opening reserved for rear pool area) -->
+      <a-plane
+        position="0 0 15"
+        rotation="-90 0 0"
+        width="170"
+        height="140"
+        material="src: #grassTexture; repeat: 42 35; color: #87c978; roughness: 1; metalness: 0"
+        shadow="receive: true"
+      ></a-plane>
+      <a-plane
+        position="0 0 -94"
+        rotation="-90 0 0"
+        width="170"
+        height="11"
+        material="src: #grassTexture; repeat: 42 3; color: #87c978; roughness: 1; metalness: 0"
+        shadow="receive: true"
+      ></a-plane>
+      <a-plane
+        position="-65 0 -72"
+        rotation="-90 0 0"
+        width="40"
+        height="34"
+        material="src: #grassTexture; repeat: 10 9; color: #87c978; roughness: 1; metalness: 0"
+        shadow="receive: true"
+      ></a-plane>
+      <a-plane
+        position="45 0 -72"
+        rotation="-90 0 0"
+        width="80"
+        height="34"
+        material="src: #grassTexture; repeat: 20 9; color: #87c978; roughness: 1; metalness: 0"
+        shadow="receive: true"
+      ></a-plane>
+
+      <!-- Estate boundary -->
+      <a-box position="-38.5 2.5 -99.5" width="63" height="5" depth="1" color="#ddd7ce"></a-box>
+      <a-box position="38.5 2.5 -99.5" width="63" height="5" depth="1" color="#ddd7ce"></a-box>
+      <a-box position="0 2.5 -99.5" width="14" height="5" depth="1" color="#ddd7ce"></a-box>
+      <a-box position="-38.5 2.5 129.5" width="63" height="5" depth="1" color="#ddd7ce"></a-box>
+      <a-box position="38.5 2.5 129.5" width="63" height="5" depth="1" color="#ddd7ce"></a-box>
+      <a-box position="-70 2.5 15" width="1" height="5" depth="230" color="#ddd7ce"></a-box>
+      <a-box position="70 2.5 15" width="1" height="5" depth="230" color="#ddd7ce"></a-box>
+
+      <!-- Main gate (last boundary) -->
+      <a-box position="-9.5 2.8 128.95" width="5" height="5.6" depth="0.4" rotation="0 -14 0" color="#6a4c36"></a-box>
+      <a-box position="9.5 2.8 128.95" width="5" height="5.6" depth="0.4" rotation="0 14 0" color="#6a4c36"></a-box>
+      <a-box position="-7.4 2.8 128.95" width="1.2" height="6" depth="1.6" color="#d2cabf"></a-box>
+      <a-box position="7.4 2.8 128.95" width="1.2" height="6" depth="1.6" color="#d2cabf"></a-box>
+
+      <!-- Structured roads -->
+      <a-box
+        position="0 0.1 20"
+        width="10"
+        height="0.18"
+        depth="220"
+        material="src: #roadTexture; repeat: 2 46; color: #757575; roughness: 1; metalness: 0"
+      ></a-box>
+      <a-box
+        position="-24 0.1 20"
+        width="38"
+        height="0.18"
+        depth="10"
+        material="src: #roadTexture; repeat: 8 2; color: #757575; roughness: 1; metalness: 0"
+      ></a-box>
+      <a-box
+        position="24 0.1 20"
+        width="38"
+        height="0.18"
+        depth="10"
+        material="src: #roadTexture; repeat: 8 2; color: #757575; roughness: 1; metalness: 0"
+      ></a-box>
+      <a-box
+        position="-38 0.1 -14"
+        width="10"
+        height="0.18"
+        depth="56"
+        material="src: #roadTexture; repeat: 2 12; color: #757575; roughness: 1; metalness: 0"
+      ></a-box>
+      <a-box
+        position="38 0.1 -14"
+        width="10"
+        height="0.18"
+        depth="56"
+        material="src: #roadTexture; repeat: 2 12; color: #757575; roughness: 1; metalness: 0"
+      ></a-box>
+
+      <!-- Lane markers -->
+      <a-box position="0 0.21 -54" width="0.6" height="0.02" depth="4" color="#ffe66d"></a-box>
+      <a-box position="0 0.21 -42" width="0.6" height="0.02" depth="4" color="#ffe66d"></a-box>
+      <a-box position="0 0.21 -30" width="0.6" height="0.02" depth="4" color="#ffe66d"></a-box>
+      <a-box position="0 0.21 -18" width="0.6" height="0.02" depth="4" color="#ffe66d"></a-box>
+      <a-box position="0 0.21 -6" width="0.6" height="0.02" depth="4" color="#ffe66d"></a-box>
+      <a-box position="0 0.21 6" width="0.6" height="0.02" depth="4" color="#ffe66d"></a-box>
+
+      <!-- Main lawn bands -->
+      <a-plane
+        position="-54 0.01 -14"
+        rotation="-90 0 0"
+        width="28"
+        height="56"
+        material="src: #grassTexture; repeat: 10 20; color: #8fd180; roughness: 1; metalness: 0"
+      ></a-plane>
+      <a-plane
+        position="54 0.01 -14"
+        rotation="-90 0 0"
+        width="28"
+        height="56"
+        material="src: #grassTexture; repeat: 10 20; color: #8fd180; roughness: 1; metalness: 0"
+      ></a-plane>
+      <a-plane
+        position="0 0.01 48"
+        rotation="-90 0 0"
+        width="110"
+        height="34"
+        material="src: #grassTexture; repeat: 30 10; color: #8fd180; roughness: 1; metalness: 0"
+      ></a-plane>
+
+      <!-- One large main house (modern architecture style) -->
+      <a-entity id="main-house" position="0 0 -8" scale="3 4 3">
+        <!-- podium and reflecting pool -->
+        <a-box
+          position="0 0.14 0"
+          width="44"
+          height="0.28"
+          depth="30"
+          material="src: #houseFacadeTexture; repeat: 14 4; color: #d4d0c8; roughness: 0.96; metalness: 0.03"
+          shadow="receive: true"
+        ></a-box>
+
+        <!-- level 1 volumes -->
+        <a-box
+          position="-6 2.8 -0.5"
+          width="22"
+          height="5.2"
+          depth="22"
+          material="color: #b6d9f4; transparent: true; opacity: 0.2; roughness: 0.04; metalness: 0.22"
+          shadow="cast: true; receive: true"
+        ></a-box>
+        <a-box
+          position="11 2.8 -2"
+          width="12"
+          height="5.2"
+          depth="18"
+          material="color: #b9dcf6; transparent: true; opacity: 0.2; roughness: 0.04; metalness: 0.22"
+          shadow="cast: true; receive: true"
+        ></a-box>
+
+        <!-- glass facades between first and second floors -->
+        <a-box
+          position="0.8 2.9 10.95"
+          width="24"
+          height="4.6"
+          depth="0.12"
+          material="color: #9dd1ff; opacity: 0.34; transparent: true; roughness: 0.03; metalness: 0.2"
+        ></a-box>
+        <a-box
+          position="16.95 2.8 -1.5"
+          width="0.12"
+          height="4.6"
+          depth="11"
+          material="color: #9dd1ff; opacity: 0.32; transparent: true; roughness: 0.03; metalness: 0.2"
+        ></a-box>
+
+        <!-- level 2 cantilever volumes -->
+        <a-box
+          position="6 7.2 -1.5"
+          width="24"
+          height="3.8"
+          depth="14"
+          material="color: #b6d9f4; transparent: true; opacity: 0.2; roughness: 0.04; metalness: 0.22"
+          shadow="cast: true; receive: true"
+        ></a-box>
+        <a-box
+          position="-12 6.8 4.5"
+          width="10"
+          height="3.2"
+          depth="9"
+          material="color: #b9dcf6; transparent: true; opacity: 0.2; roughness: 0.04; metalness: 0.22"
+          shadow="cast: true; receive: true"
+        ></a-box>
+        <a-box position="6 9.15 -1.5" width="24.6" height="0.24" depth="14.6" color="#f8f8f7"></a-box>
+        <a-box position="-12 8.45 4.5" width="10.5" height="0.2" depth="9.5" color="#f8f8f7"></a-box>
+
+        <!-- merged side room greenhouse (double-height first + second floor) -->
+        <a-entity id="side-greenhouse" position="0 3.85 0" scale="1 0.52 1">
+          <!-- greenhouse frame -->
+          <a-box position="-16.35 4.22 0.55" width="0.09" height="8.12" depth="0.09" color="#5c6b62"></a-box>
+          <a-box position="-7.65 4.22 0.55" width="0.09" height="8.12" depth="0.09" color="#5c6b62"></a-box>
+          <a-box position="-16.35 4.22 8.45" width="0.09" height="8.12" depth="0.09" color="#5c6b62"></a-box>
+          <a-box position="-7.65 4.22 8.45" width="0.09" height="8.12" depth="0.09" color="#5c6b62"></a-box>
+          <a-box position="-12 8.26 0.55" width="8.8" height="0.09" depth="0.09" color="#5c6b62"></a-box>
+          <a-box position="-12 8.26 8.45" width="8.8" height="0.09" depth="0.09" color="#5c6b62"></a-box>
+          <a-box position="-16.35 8.26 4.5" width="0.09" height="0.09" depth="8" color="#5c6b62"></a-box>
+          <a-box position="-7.65 8.26 4.5" width="0.09" height="0.09" depth="8" color="#5c6b62"></a-box>
+
+          <!-- greenhouse glass -->
+          <a-box position="-16.31 4.22 4.5" width="0.05" height="8.08" depth="7.9" material="color: #b7dcff; transparent: true; opacity: 0.3; roughness: 0.03; metalness: 0.2"></a-box>
+          <a-box position="-7.69 4.22 2.2" width="0.05" height="8.08" depth="2.9" material="color: #b7dcff; transparent: true; opacity: 0.28; roughness: 0.03; metalness: 0.2"></a-box>
+          <a-box position="-7.69 4.22 6.8" width="0.05" height="8.08" depth="2.9" material="color: #b7dcff; transparent: true; opacity: 0.28; roughness: 0.03; metalness: 0.2"></a-box>
+          <a-box position="-12 4.22 0.59" width="8.58" height="8.08" depth="0.05" material="color: #b7dcff; transparent: true; opacity: 0.28; roughness: 0.03; metalness: 0.2"></a-box>
+          <a-box position="-12 4.22 8.41" width="8.58" height="8.08" depth="0.05" material="color: #b7dcff; transparent: true; opacity: 0.28; roughness: 0.03; metalness: 0.2"></a-box>
+          <a-box position="-12 8.32 4.5" width="8.7" height="0.08" depth="7.95" material="color: #c6e5ff; transparent: true; opacity: 0.24; roughness: 0.03; metalness: 0.2"></a-box>
+
+          <!-- greenhouse soil base and path -->
+          <a-box position="-12 0.32 4.5" width="8.5" height="0.1" depth="7.7" color="#6d5138"></a-box>
+          <a-box position="-12 0.36 4.5" width="1.4" height="0.05" depth="7.3" material="src: #graniteTexture; repeat: 1 4; color: #d2d2d2; roughness: 0.75; metalness: 0.03"></a-box>
+          <a-box position="-14.25 0.47 2.8" width="2.8" height="0.26" depth="2.2" color="#5a402d"></a-box>
+          <a-box position="-9.75 0.47 2.8" width="2.8" height="0.26" depth="2.2" color="#5a402d"></a-box>
+          <a-box position="-14.25 0.47 6.2" width="2.8" height="0.26" depth="2.2" color="#5a402d"></a-box>
+          <a-box position="-9.75 0.47 6.2" width="2.8" height="0.26" depth="2.2" color="#5a402d"></a-box>
+
+          <!-- carrots -->
+          <a-cone position="-15 0.76 2.2" radius-bottom="0.06" radius-top="0.015" height="0.24" color="#e5772e"></a-cone>
+          <a-cone position="-14.55 0.76 2.5" radius-bottom="0.06" radius-top="0.015" height="0.24" color="#e5772e"></a-cone>
+          <a-cone position="-14.15 0.76 2.2" radius-bottom="0.06" radius-top="0.015" height="0.24" color="#e5772e"></a-cone>
+          <a-cone position="-13.7 0.76 2.5" radius-bottom="0.06" radius-top="0.015" height="0.24" color="#e5772e"></a-cone>
+          <a-cylinder position="-15 0.92 2.2" radius="0.012" height="0.16" color="#3f8f4b"></a-cylinder>
+          <a-cylinder position="-14.55 0.92 2.5" radius="0.012" height="0.16" color="#3f8f4b"></a-cylinder>
+          <a-cylinder position="-14.15 0.92 2.2" radius="0.012" height="0.16" color="#3f8f4b"></a-cylinder>
+          <a-cylinder position="-13.7 0.92 2.5" radius="0.012" height="0.16" color="#3f8f4b"></a-cylinder>
+
+          <!-- cabbage -->
+          <a-sphere position="-10.55 0.75 2.25" radius="0.14" color="#5fa048"></a-sphere>
+          <a-sphere position="-9.95 0.75 2.45" radius="0.15" color="#5fa048"></a-sphere>
+          <a-sphere position="-9.35 0.75 2.2" radius="0.14" color="#5fa048"></a-sphere>
+          <a-sphere position="-10.2 0.75 2.9" radius="0.15" color="#5fa048"></a-sphere>
+
+          <!-- onions -->
+          <a-sphere position="-15 0.72 6.05" radius="0.09" color="#efe6ce"></a-sphere>
+          <a-sphere position="-14.45 0.72 6.35" radius="0.09" color="#efe6ce"></a-sphere>
+          <a-sphere position="-13.9 0.72 6.1" radius="0.09" color="#efe6ce"></a-sphere>
+          <a-sphere position="-14.25 0.72 6.75" radius="0.09" color="#efe6ce"></a-sphere>
+          <a-cylinder position="-15 0.86 6.05" radius="0.01" height="0.18" color="#6fa95f"></a-cylinder>
+          <a-cylinder position="-14.45 0.86 6.35" radius="0.01" height="0.18" color="#6fa95f"></a-cylinder>
+          <a-cylinder position="-13.9 0.86 6.1" radius="0.01" height="0.18" color="#6fa95f"></a-cylinder>
+          <a-cylinder position="-14.25 0.86 6.75" radius="0.01" height="0.18" color="#6fa95f"></a-cylinder>
+
+          <!-- peppers -->
+          <a-cylinder position="-10.7 0.86 6.05" radius="0.03" height="0.34" color="#3f8f4b"></a-cylinder>
+          <a-cylinder position="-10 0.86 6.25" radius="0.03" height="0.34" color="#3f8f4b"></a-cylinder>
+          <a-cylinder position="-9.3 0.86 6.05" radius="0.03" height="0.34" color="#3f8f4b"></a-cylinder>
+          <a-sphere position="-10.78 0.84 6.15" radius="0.07" color="#d84635"></a-sphere>
+          <a-sphere position="-10.02 0.84 6.33" radius="0.07" color="#e1b72e"></a-sphere>
+          <a-sphere position="-9.22 0.84 6.15" radius="0.07" color="#4ea944"></a-sphere>
+
+          <!-- upper hanging trays -->
+          <a-box position="-14.2 5.6 4.5" width="0.24" height="0.08" depth="5.4" material="src: #woodTexture; repeat: 1 2; color: #7a5c42; roughness: 0.86; metalness: 0.02"></a-box>
+          <a-box position="-9.8 5.6 4.5" width="0.24" height="0.08" depth="5.4" material="src: #woodTexture; repeat: 1 2; color: #7a5c42; roughness: 0.86; metalness: 0.02"></a-box>
+          <a-sphere position="-14.2 5.48 3.4" radius="0.12" color="#5fa048"></a-sphere>
+          <a-sphere position="-14.2 5.48 5.6" radius="0.12" color="#5fa048"></a-sphere>
+          <a-sphere position="-9.8 5.48 3.4" radius="0.12" color="#5fa048"></a-sphere>
+          <a-sphere position="-9.8 5.48 5.6" radius="0.12" color="#5fa048"></a-sphere>
+
+          <a-entity position="-12 6.85 4.5" light="type: point; intensity: 1.25; distance: 14; decay: 2; color: #f4ffd8"></a-entity>
+          <a-text value="GREEN HOUSE" position="-12 8.55 4.45" align="center" color="#2f6b2f" width="6"></a-text>
+        </a-entity>
+
+        <!-- second floor furniture -->
+        <a-entity id="second-floor-furniture">
+          <a-box position="6 7.06 -1.5" width="23.2" height="0.06" depth="13.2" material="src: #woodTexture; repeat: 10 6; color: #8a6b4f; roughness: 0.88; metalness: 0.02"></a-box>
+          <a-text value="SECOND FLOOR" position="6 8.72 3.7" align="center" color="#3b322a" width="8"></a-text>
+
+          <!-- lounge set -->
+          <a-box position="0.8 7.44 1.9" width="5.8" height="0.56" depth="1.8" material="src: #sofaTexture; repeat: 3 2; color: #7b7165; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="0.8 7.82 2.55" width="5.8" height="0.68" depth="0.26" material="src: #sofaTexture; repeat: 3 1; color: #6f665b; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="-2.05 7.44 -0.5" width="1.8" height="0.56" depth="3.6" material="src: #sofaTexture; repeat: 1 2; color: #7b7165; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="-2.68 7.82 -0.5" width="0.24" height="0.68" depth="3.6" material="src: #sofaTexture; repeat: 1 2; color: #6f665b; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="0.8 7.2 0.25" width="2.5" height="0.14" depth="1.2" material="src: #graniteTexture; repeat: 1 1; color: #d2d2d2; roughness: 0.45; metalness: 0.08"></a-box>
+          <a-box position="0.8 7.95 -4.7" width="3.2" height="0.55" depth="0.35" material="src: #woodTexture; repeat: 2 1; color: #745840; roughness: 0.86; metalness: 0.02"></a-box>
+          <a-box position="0.8 8.68 -4.85" width="4.4" height="2.15" depth="0.1" color="#151515" material="roughness: 0.2; metalness: 0.12"></a-box>
+          <a-box position="0.8 8.68 -4.79" width="4.02" height="1.85" depth="0.02" color="#315b84"></a-box>
+
+          <!-- dining set -->
+          <a-box position="11.4 7.36 1.8" width="3.2" height="0.12" depth="2.1" material="src: #woodTexture; repeat: 2 1; color: #7a5d43; roughness: 0.86; metalness: 0.02"></a-box>
+          <a-box position="10.1 7.38 1.8" width="0.9" height="0.54" depth="0.9" material="src: #sofaTexture; repeat: 1 1; color: #676159; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="12.7 7.38 1.8" width="0.9" height="0.54" depth="0.9" material="src: #sofaTexture; repeat: 1 1; color: #676159; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="11.4 7.38 0.45" width="0.9" height="0.54" depth="0.9" material="src: #sofaTexture; repeat: 1 1; color: #676159; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="11.4 7.38 3.15" width="0.9" height="0.54" depth="0.9" material="src: #sofaTexture; repeat: 1 1; color: #676159; roughness: 0.9; metalness: 0.02"></a-box>
+
+          <!-- side room area converted into the greenhouse -->
+
+          <a-entity position="6 8.45 -1.5" light="type: point; intensity: 1.15; distance: 20; decay: 2; color: #fff2dd"></a-entity>
+          <a-entity position="-12 8.1 4.5" light="type: point; intensity: 0.85; distance: 12; decay: 2; color: #fff2dd"></a-entity>
+        </a-entity>
+        <a-entity id="first-floor-fun-zone" position="0 -1.3 0">
+          <a-box
+            position="6 5.16 -1.5"
+            width="24.4"
+            height="0.28"
+            depth="14.4"
+            material="src: #houseFacadeTexture; repeat: 8 2; color: #d5d0c7; roughness: 0.94; metalness: 0.02"
+            shadow="cast: true; receive: true"
+          ></a-box>
+
+          <!-- first floor fun floor -->
+          <a-box
+            position="6 5.34 -1.5"
+            width="22.2"
+            height="0.08"
+            depth="12.2"
+            material="src: #woodTexture; repeat: 12 6; color: #85664c; roughness: 0.87; metalness: 0.02"
+          ></a-box>
+          <a-text value="FUN FLOOR" position="6 6.6 3.8" align="center" color="#3a312a" width="12"></a-text>
+          <a-entity position="0.5 8.35 -1.5" light="type: point; intensity: 1.12; distance: 20; decay: 2; color: #fff1d8"></a-entity>
+          <a-entity position="11.5 8.35 -1.5" light="type: point; intensity: 1.12; distance: 20; decay: 2; color: #fff1d8"></a-entity>
+
+          <!-- snooker table -->
+          <a-box position="0.5 5.78 -3.2" width="6.4" height="0.82" depth="3.8" material="src: #woodTexture; repeat: 4 2; color: #6c4c34; roughness: 0.85; metalness: 0.02"></a-box>
+          <a-box position="0.5 6.2 -3.2" width="5.9" height="0.08" depth="3.3" color="#1d5f36" material="roughness: 0.96; metalness: 0"></a-box>
+          <a-sphere position="-2.35 6.21 -4.78" radius="0.09" color="#151515"></a-sphere>
+          <a-sphere position="3.35 6.21 -4.78" radius="0.09" color="#151515"></a-sphere>
+          <a-sphere position="-2.35 6.21 -1.62" radius="0.09" color="#151515"></a-sphere>
+          <a-sphere position="3.35 6.21 -1.62" radius="0.09" color="#151515"></a-sphere>
+          <a-sphere position="0.5 6.21 -4.78" radius="0.08" color="#151515"></a-sphere>
+          <a-sphere position="0.5 6.21 -1.62" radius="0.08" color="#151515"></a-sphere>
+          <a-sphere position="0.65 6.27 -3.08" radius="0.09" color="#f7f7f7"></a-sphere>
+          <a-sphere position="1 6.27 -2.85" radius="0.09" color="#d62828"></a-sphere>
+          <a-sphere position="1.2 6.27 -3.22" radius="0.09" color="#f5c242"></a-sphere>
+          <a-sphere position="0.92 6.27 -3.45" radius="0.09" color="#246eb9"></a-sphere>
+          <a-sphere position="1.35 6.27 -3.02" radius="0.09" color="#7e57c2"></a-sphere>
+          <a-cylinder position="-2.2 6.28 -2.22" radius="0.03" height="1.4" rotation="0 90 8" color="#d9c49a"></a-cylinder>
+          <a-cylinder position="3 6.28 -4.25" radius="0.03" height="1.4" rotation="0 90 -8" color="#d9c49a"></a-cylinder>
+
+          <!-- chess table -->
+          <a-cylinder position="10.8 5.72 2.2" radius="0.24" height="1.2" color="#6d6d6d"></a-cylinder>
+          <a-box position="10.8 6.34 2.2" width="2.15" height="0.08" depth="2.15" material="src: #woodTexture; repeat: 1 1; color: #785a41; roughness: 0.86; metalness: 0.02"></a-box>
+          <a-plane position="10.8 6.39 2.2" rotation="-90 0 0" width="1.78" height="1.78" material="src: #tileTexture; repeat: 8 8; color: #ffffff; roughness: 0.9; metalness: 0"></a-plane>
+          <a-cylinder position="10.25 6.47 1.72" radius="0.07" height="0.14" color="#f2f2f2"></a-cylinder>
+          <a-cylinder position="10.45 6.47 1.72" radius="0.07" height="0.14" color="#f2f2f2"></a-cylinder>
+          <a-cylinder position="10.65 6.47 1.72" radius="0.07" height="0.14" color="#f2f2f2"></a-cylinder>
+          <a-cone position="10.85 6.52 1.72" radius-bottom="0.08" radius-top="0.03" height="0.22" color="#f2f2f2"></a-cone>
+          <a-cylinder position="11.15 6.47 1.72" radius="0.07" height="0.14" color="#f2f2f2"></a-cylinder>
+          <a-cylinder position="10.25 6.47 2.68" radius="0.07" height="0.14" color="#242424"></a-cylinder>
+          <a-cylinder position="10.45 6.47 2.68" radius="0.07" height="0.14" color="#242424"></a-cylinder>
+          <a-cylinder position="10.65 6.47 2.68" radius="0.07" height="0.14" color="#242424"></a-cylinder>
+          <a-cone position="10.85 6.52 2.68" radius-bottom="0.08" radius-top="0.03" height="0.22" color="#242424"></a-cone>
+          <a-cylinder position="11.15 6.47 2.68" radius="0.07" height="0.14" color="#242424"></a-cylinder>
+
+          <!-- draughts / checkers table -->
+          <a-cylinder position="5.8 5.72 2.2" radius="0.24" height="1.2" color="#6d6d6d"></a-cylinder>
+          <a-box position="5.8 6.34 2.2" width="2.15" height="0.08" depth="2.15" material="src: #woodTexture; repeat: 1 1; color: #785a41; roughness: 0.86; metalness: 0.02"></a-box>
+          <a-plane position="5.8 6.39 2.2" rotation="-90 0 0" width="1.78" height="1.78" material="src: #tileTexture; repeat: 8 8; color: #dbdbdb; roughness: 0.9; metalness: 0"></a-plane>
+          <a-cylinder position="5.25 6.44 1.78" radius="0.08" height="0.07" color="#d64141"></a-cylinder>
+          <a-cylinder position="5.48 6.44 1.78" radius="0.08" height="0.07" color="#d64141"></a-cylinder>
+          <a-cylinder position="5.71 6.44 1.78" radius="0.08" height="0.07" color="#d64141"></a-cylinder>
+          <a-cylinder position="5.94 6.44 1.78" radius="0.08" height="0.07" color="#d64141"></a-cylinder>
+          <a-cylinder position="6.35 6.44 2.62" radius="0.08" height="0.07" color="#232323"></a-cylinder>
+          <a-cylinder position="6.12 6.44 2.62" radius="0.08" height="0.07" color="#232323"></a-cylinder>
+          <a-cylinder position="5.89 6.44 2.62" radius="0.08" height="0.07" color="#232323"></a-cylinder>
+          <a-cylinder position="5.66 6.44 2.62" radius="0.08" height="0.07" color="#232323"></a-cylinder>
+
+          <!-- digital arcade machines -->
+          <a-box position="15.4 6.15 -3.8" width="1.35" height="2.5" depth="1.05" color="#202020"></a-box>
+          <a-box position="15.4 6.68 -4.27" width="0.95" height="0.72" depth="0.04" color="#2d6fa3"></a-box>
+          <a-box position="15.4 5.93 -4.02" width="0.7" height="0.07" depth="0.38" color="#2b2b2b"></a-box>
+          <a-cylinder position="15.2 5.99 -4.02" radius="0.04" height="0.08" color="#e64d3c"></a-cylinder>
+          <a-cylinder position="15.6 5.99 -4.02" radius="0.04" height="0.08" color="#53b4ff"></a-cylinder>
+          <a-box position="15.4 7.3 -4.3" width="1" height="0.22" depth="0.08" color="#141414"></a-box>
+          <a-text value="ARCADE" position="15.4 7.28 -4.26" align="center" color="#7ce6ff" width="4"></a-text>
+
+          <a-box position="15.4 6.15 -0.8" width="1.35" height="2.5" depth="1.05" color="#202020"></a-box>
+          <a-box position="15.4 6.68 -1.27" width="0.95" height="0.72" depth="0.04" color="#b13f7f"></a-box>
+          <a-box position="15.4 5.93 -1.02" width="0.7" height="0.07" depth="0.38" color="#2b2b2b"></a-box>
+          <a-cylinder position="15.2 5.99 -1.02" radius="0.04" height="0.08" color="#f5d142"></a-cylinder>
+          <a-cylinder position="15.6 5.99 -1.02" radius="0.04" height="0.08" color="#5ff07d"></a-cylinder>
+          <a-box position="15.4 7.3 -1.3" width="1" height="0.22" depth="0.08" color="#141414"></a-box>
+          <a-text value="DIGITAL" position="15.4 7.28 -1.26" align="center" color="#ffc0f0" width="4"></a-text>
+
+          <!-- 3D game / VR racing setup -->
+          <a-box position="-2.8 5.62 2.2" width="3.8" height="0.16" depth="2.3" color="#2a2a2a"></a-box>
+          <a-box position="-3.35 5.98 2.2" width="0.92" height="0.24" depth="0.9" material="src: #sofaTexture; repeat: 1 1; color: #55504a; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="-3.35 6.38 2.54" width="0.92" height="0.62" depth="0.16" material="src: #sofaTexture; repeat: 1 1; color: #4d4943; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-torus position="-2.8 6.18 1.45" radius="0.22" radius-tubular="0.03" rotation="90 0 0" color="#1f1f1f"></a-torus>
+          <a-box position="-2.8 6.38 0.9" width="1.6" height="0.92" depth="0.06" color="#161616"></a-box>
+          <a-box position="-2.8 6.38 0.93" width="1.35" height="0.72" depth="0.02" color="#2b78b8"></a-box>
+          <a-sphere position="-2.8 6.95 2.05" radius="0.12" color="#92f2ff"></a-sphere>
+          <a-ring position="-2.8 6.95 2.05" rotation="90 0 0" radius-inner="0.12" radius-outer="0.2" color="#5dd4ff"></a-ring>
+          <a-text value="3D VR GAME" position="-2.8 6.95 0.75" align="center" color="#9ce8ff" width="5"></a-text>
+
+          <!-- foosball table -->
+          <a-box position="10.6 5.72 -2.1" width="3.8" height="0.62" depth="1.8" material="src: #woodTexture; repeat: 2 1; color: #6f5139; roughness: 0.85; metalness: 0.02"></a-box>
+          <a-box position="10.6 6.07 -2.1" width="3.45" height="0.06" depth="1.45" color="#2f7b4a"></a-box>
+          <a-cylinder position="9.1 6.09 -2.1" radius="0.04" height="2" rotation="0 90 0" color="#d0d0d0"></a-cylinder>
+          <a-cylinder position="10.1 6.09 -2.1" radius="0.04" height="2" rotation="0 90 0" color="#d0d0d0"></a-cylinder>
+          <a-cylinder position="11.1 6.09 -2.1" radius="0.04" height="2" rotation="0 90 0" color="#d0d0d0"></a-cylinder>
+          <a-cylinder position="12.1 6.09 -2.1" radius="0.04" height="2" rotation="0 90 0" color="#d0d0d0"></a-cylinder>
+          <a-sphere position="10.6 6.12 -2.1" radius="0.06" color="#f0f0f0"></a-sphere>
+        </a-entity>
+
+        <!-- sculptural front fins -->
+        <a-box position="-15.2 3.3 10.8" width="0.22" height="6.2" depth="0.35" color="#6e6a65"></a-box>
+        <a-box position="-14.1 3.3 10.8" width="0.22" height="6.2" depth="0.35" color="#6e6a65"></a-box>
+        <a-box position="-13 3.3 10.8" width="0.22" height="6.2" depth="0.35" color="#6e6a65"></a-box>
+        <a-box position="-11.9 3.3 10.8" width="0.22" height="6.2" depth="0.35" color="#6e6a65"></a-box>
+        <a-box position="-10.8 3.3 10.8" width="0.22" height="6.2" depth="0.35" color="#6e6a65"></a-box>
+
+        <!-- spacious 5-room interior layout -->
+        <!-- room floors -->
+        <a-box
+          position="-7.5 0.24 3.5"
+          width="19"
+          height="0.04"
+          depth="13"
+          material="src: #roomFloorTexture; repeat: 10 7; color: #ffffff; roughness: 0.88; metalness: 0.02"
+        ></a-box>
+        <a-box
+          position="-12.5 0.24 -7.5"
+          width="9"
+          height="0.04"
+          depth="9"
+          material="src: #roomFloorTexture; repeat: 5 5; color: #ffffff; roughness: 0.88; metalness: 0.02"
+        ></a-box>
+        <a-box
+          position="-3 0.24 -7.5"
+          width="10"
+          height="0.04"
+          depth="9"
+          material="src: #roomFloorTexture; repeat: 6 5; color: #ffffff; roughness: 0.88; metalness: 0.02"
+        ></a-box>
+        <a-box
+          position="9 0.24 3.5"
+          width="14"
+          height="0.04"
+          depth="13"
+          material="src: #roomFloorTexture; repeat: 8 7; color: #ffffff; roughness: 0.88; metalness: 0.02"
+        ></a-box>
+        <a-box
+          position="9 0.24 -7.5"
+          width="14"
+          height="0.04"
+          depth="9"
+          material="src: #roomFloorTexture; repeat: 8 5; color: #ffffff; roughness: 0.88; metalness: 0.02"
+        ></a-box>
+
+        <!-- glass room shell -->
+        <a-box position="0 2.05 10.1" width="33" height="3.7" depth="0.25" material="color: #dfe7ee; transparent: true; opacity: 0.16; roughness: 0.08; metalness: 0.18"></a-box>
+        <a-box position="0 2.05 -12.1" width="33" height="3.7" depth="0.25" material="color: #dfe7ee; transparent: true; opacity: 0.16; roughness: 0.08; metalness: 0.18"></a-box>
+        <a-box position="-16.6 2.05 -1" width="0.25" height="3.7" depth="22.2" material="color: #dfe7ee; transparent: true; opacity: 0.16; roughness: 0.08; metalness: 0.18"></a-box>
+        <a-box position="16.6 2.05 -1" width="0.25" height="3.7" depth="22.2" material="color: #dfe7ee; transparent: true; opacity: 0.16; roughness: 0.08; metalness: 0.18"></a-box>
+
+        <!-- interior partitions with doorway gaps -->
+        <a-box position="-8 2.05 -7.5" width="0.2" height="3.7" depth="9" material="color: #b7dcff; opacity: 0.3; transparent: true; roughness: 0.04; metalness: 0.2"></a-box>
+        <a-box position="2 2.05 -2" width="0.2" height="3.7" depth="2" material="color: #b7dcff; opacity: 0.3; transparent: true; roughness: 0.04; metalness: 0.2"></a-box>
+        <a-box position="2 2.05 5.5" width="0.2" height="3.7" depth="9" material="color: #b7dcff; opacity: 0.3; transparent: true; roughness: 0.04; metalness: 0.2"></a-box>
+        <a-box position="-15.05 2.05 -3.05" width="2.9" height="3.7" depth="0.2" material="color: #b7dcff; opacity: 0.3; transparent: true; roughness: 0.04; metalness: 0.2"></a-box>
+        <a-box position="-7.75 2.05 -3.05" width="7.3" height="3.7" depth="0.2" material="color: #b7dcff; opacity: 0.3; transparent: true; roughness: 0.04; metalness: 0.2"></a-box>
+        <a-box position="3 2.05 -3.05" width="9.8" height="3.7" depth="0.2" material="color: #b7dcff; opacity: 0.3; transparent: true; roughness: 0.04; metalness: 0.2"></a-box>
+        <a-box position="13.3 2.05 -3.05" width="6.4" height="3.7" depth="0.2" material="color: #b7dcff; opacity: 0.3; transparent: true; roughness: 0.04; metalness: 0.2"></a-box>
+
+        <!-- glass windows -->
+        <a-box position="-11 2.05 10.03" width="7" height="1.8" depth="0.08" material="color: #b7dcff; opacity: 0.34; transparent: true; roughness: 0.04; metalness: 0.2"></a-box>
+        <a-box position="-2 2.05 10.03" width="7" height="1.8" depth="0.08" material="color: #b7dcff; opacity: 0.34; transparent: true; roughness: 0.04; metalness: 0.2"></a-box>
+        <a-box position="9 2.05 10.03" width="9" height="1.8" depth="0.08" material="color: #b7dcff; opacity: 0.34; transparent: true; roughness: 0.04; metalness: 0.2"></a-box>
+        <a-box position="-16.53 2.05 -2" width="0.08" height="1.8" depth="8" material="color: #b7dcff; opacity: 0.32; transparent: true; roughness: 0.04; metalness: 0.2"></a-box>
+        <a-box position="16.53 2.05 -1" width="0.08" height="1.8" depth="9" material="color: #b7dcff; opacity: 0.32; transparent: true; roughness: 0.04; metalness: 0.2"></a-box>
+        <a-box position="9 2.05 -12.03" width="8" height="1.8" depth="0.08" material="color: #b7dcff; opacity: 0.32; transparent: true; roughness: 0.04; metalness: 0.2"></a-box>
+
+        <!-- room labels -->
+        <a-text value="LIVING ROOM" position="-7.5 1.6 3.5" align="center" color="#2f2f2f" width="9" scale="0.33 0.25 1"></a-text>
+        <a-text value="LIVING ROOM + OFFICE" position="-12.5 1.6 -7.5" align="center" color="#2f2f2f" width="9" scale="0.33 0.25 1"></a-text>
+        <a-text value="LIVING ROOM + OFFICE" position="-3 1.6 -7.5" align="center" color="#2f2f2f" width="9" scale="0.33 0.25 1"></a-text>
+        <a-text value="LIVING ROOM + OFFICE" position="9 1.6 3.5" align="center" color="#2f2f2f" width="9" scale="0.33 0.25 1"></a-text>
+        <a-text value="LIVING ROOM + OFFICE" position="9 1.6 -7.5" align="center" color="#2f2f2f" width="9" scale="0.33 0.25 1"></a-text>
+
+        <!-- interior finishes -->
+        <a-box
+          position="4.2 3.95 -1.2"
+          width="24.2"
+          height="0.12"
+          depth="21.6"
+          material="src: #ceilingTexture; repeat: 14 10; color: #f3f1eb; roughness: 0.92; metalness: 0.01"
+        ></a-box>
+        <a-box
+          position="-12.1 3.95 -6.1"
+          width="8.4"
+          height="0.12"
+          depth="11.8"
+          material="src: #ceilingTexture; repeat: 4 6; color: #f3f1eb; roughness: 0.92; metalness: 0.01"
+        ></a-box>
+        <a-box
+          position="-12.5 0.26 -7.5"
+          width="9"
+          height="0.02"
+          depth="9"
+          material="src: #tileTexture; repeat: 5 5; color: #ececec; roughness: 0.95; metalness: 0.01"
+        ></a-box>
+        <a-box
+          position="9 0.26 -7.5"
+          width="14"
+          height="0.02"
+          depth="9"
+          material="src: #tileTexture; repeat: 8 5; color: #ececec; roughness: 0.95; metalness: 0.01"
+        ></a-box>
+        <a-plane
+          position="-7.5 0.27 3.5"
+          rotation="-90 0 0"
+          width="12"
+          height="7"
+          material="src: #rugTexture; repeat: 2.2 1.3; color: #d8c8b1; roughness: 1; metalness: 0"
+        ></a-plane>
+        <a-plane
+          position="9 0.27 3.5"
+          rotation="-90 0 0"
+          width="8"
+          height="5.2"
+          material="src: #rugTexture; repeat: 1.8 1.2; color: #d4c3ad; roughness: 1; metalness: 0"
+        ></a-plane>
+
+        <!-- recessed lighting -->
+        <a-sphere position="-10 3.82 7.5" radius="0.12" color="#fff7e3"></a-sphere>
+        <a-sphere position="-5 3.82 7.5" radius="0.12" color="#fff7e3"></a-sphere>
+        <a-sphere position="-10 3.82 1.5" radius="0.12" color="#fff7e3"></a-sphere>
+        <a-sphere position="-5 3.82 1.5" radius="0.12" color="#fff7e3"></a-sphere>
+        <a-sphere position="-12.5 3.82 -7.5" radius="0.12" color="#fff7e3"></a-sphere>
+        <a-sphere position="-3 3.82 -7.5" radius="0.12" color="#fff7e3"></a-sphere>
+        <a-sphere position="9 3.82 6.5" radius="0.12" color="#fff7e3"></a-sphere>
+        <a-sphere position="9 3.82 1.5" radius="0.12" color="#fff7e3"></a-sphere>
+        <a-sphere position="9 3.82 -7.5" radius="0.12" color="#fff7e3"></a-sphere>
+        <a-entity position="-7.5 3.55 3.5" light="type: point; intensity: 1.5; distance: 22; decay: 1.8; color: #fff2d8"></a-entity>
+        <a-entity position="-12.5 3.55 -7.5" light="type: point; intensity: 1.35; distance: 18; decay: 1.8; color: #fff3dc"></a-entity>
+        <a-entity position="-3 3.55 -7.5" light="type: point; intensity: 1.35; distance: 18; decay: 1.8; color: #fff3dc"></a-entity>
+        <a-entity position="9 3.55 3.5" light="type: point; intensity: 1.45; distance: 20; decay: 1.8; color: #fff2d8"></a-entity>
+        <a-entity position="9 3.55 -7.5" light="type: point; intensity: 1.35; distance: 18; decay: 1.8; color: #fff3dc"></a-entity>
+
+        <!-- living room furniture and devices -->
+        <!-- couch 1 (rear wall) -->
+        <a-box position="-7.5 0.72 8.75" width="6.6" height="0.64" depth="2.2" material="src: #sofaTexture; repeat: 4 2; color: #817668; roughness: 0.9; metalness: 0.02"></a-box>
+        <a-box position="-7.5 1.18 9.65" width="6.6" height="0.84" depth="0.35" material="src: #sofaTexture; repeat: 4 1; color: #766b5e; roughness: 0.9; metalness: 0.02"></a-box>
+        <a-box position="-10.75 1 8.75" width="0.35" height="1" depth="2.2" material="src: #sofaTexture; repeat: 1 2; color: #766b5e; roughness: 0.9; metalness: 0.02"></a-box>
+        <a-box position="-4.25 1 8.75" width="0.35" height="1" depth="2.2" material="src: #sofaTexture; repeat: 1 2; color: #766b5e; roughness: 0.9; metalness: 0.02"></a-box>
+
+        <!-- left side converted to greenhouse access -->
+
+        <!-- couch 3 (right wall) -->
+        <a-box position="0.55 0.72 3.7" width="2.1" height="0.64" depth="5.8" material="src: #sofaTexture; repeat: 2 3; color: #817668; roughness: 0.9; metalness: 0.02"></a-box>
+        <a-box position="1.45 1.18 3.7" width="0.35" height="0.84" depth="5.8" material="src: #sofaTexture; repeat: 1 3; color: #766b5e; roughness: 0.9; metalness: 0.02"></a-box>
+        <a-box position="0.55 1 6.6" width="2.1" height="1" depth="0.35" material="src: #sofaTexture; repeat: 2 1; color: #766b5e; roughness: 0.9; metalness: 0.02"></a-box>
+        <a-box position="0.55 1 0.8" width="2.1" height="1" depth="0.35" material="src: #sofaTexture; repeat: 2 1; color: #766b5e; roughness: 0.9; metalness: 0.02"></a-box>
+
+        <!-- centre table -->
+        <a-box position="-7.5 0.53 3.5" width="3.2" height="0.22" depth="1.8" material="src: #graniteTexture; repeat: 2 1; color: #d8d8d8; roughness: 0.4; metalness: 0.08"></a-box>
+        <a-box position="-8.9 0.3 2.8" width="0.15" height="0.45" depth="0.15" color="#2d2d2d"></a-box>
+        <a-box position="-6.1 0.3 2.8" width="0.15" height="0.45" depth="0.15" color="#2d2d2d"></a-box>
+        <a-box position="-8.9 0.3 4.2" width="0.15" height="0.45" depth="0.15" color="#2d2d2d"></a-box>
+        <a-box position="-6.1 0.3 4.2" width="0.15" height="0.45" depth="0.15" color="#2d2d2d"></a-box>
+
+        <!-- TV mounted on tripod stand -->
+        <a-sphere position="-7.5 0.98 0.95" radius="0.07" color="#2b2b2b"></a-sphere>
+        <a-cylinder position="-7.5 1.6 0.95" radius="0.055" height="1.24" color="#2b2b2b"></a-cylinder>
+        <a-cylinder position="-7.5 0.52 0.68" radius="0.045" height="1.05" rotation="28 0 0" color="#2b2b2b"></a-cylinder>
+        <a-cylinder position="-7.17 0.52 1.1" radius="0.045" height="1.05" rotation="28 0 22" color="#2b2b2b"></a-cylinder>
+        <a-cylinder position="-7.83 0.52 1.1" radius="0.045" height="1.05" rotation="28 0 -22" color="#2b2b2b"></a-cylinder>
+        <a-box position="-7.5 2.28 0.92" width="0.16" height="0.35" depth="0.12" color="#2b2b2b"></a-box>
+        <a-box position="-7.5 2.35 0.95" width="4.6" height="2.45" depth="0.1" color="#121212" material="roughness: 0.22; metalness: 0.1"></a-box>
+        <a-box position="-7.5 2.35 1.01" width="4.15" height="2.05" depth="0.02" color="#2a4e74"></a-box>
+
+        <!-- standing lamp moved out for the greenhouse conversion -->
+
+        <!-- converted rooms: living rooms with side offices -->
+        <a-entity id="converted-living-rooms">
+          <!-- former kitchen room -->
+          <a-box position="-12.5 0.72 -10.35" width="5.9" height="0.62" depth="1.9" material="src: #sofaTexture; repeat: 3 2; color: #7d7367; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="-12.5 1.14 -11.03" width="5.9" height="0.78" depth="0.3" material="src: #sofaTexture; repeat: 3 1; color: #72685d; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="-15.25 0.72 -7.5" width="1.9" height="0.62" depth="4.9" material="src: #sofaTexture; repeat: 1 3; color: #7d7367; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="-15.98 1.14 -7.5" width="0.3" height="0.78" depth="4.9" material="src: #sofaTexture; repeat: 1 3; color: #72685d; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="-12.5 0.5 -7.45" width="2.2" height="0.18" depth="1.25" material="src: #graniteTexture; repeat: 1 1; color: #d5d5d5; roughness: 0.42; metalness: 0.08"></a-box>
+          <a-box position="-9.35 0.84 -5.2" width="2.4" height="0.12" depth="1" material="src: #woodTexture; repeat: 2 1; color: #7a5c41; roughness: 0.86; metalness: 0.02"></a-box>
+          <a-box position="-10.45 0.42 -5.6" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="-8.25 0.42 -5.6" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="-10.45 0.42 -4.8" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="-8.25 0.42 -4.8" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="-9.35 1.01 -5.25" width="0.84" height="0.05" depth="0.56" color="#2f2f2f"></a-box>
+          <a-box position="-9.35 1.18 -5.5" width="0.84" height="0.5" depth="0.04" color="#151515"></a-box>
+          <a-box position="-9.35 1.18 -5.47" width="0.72" height="0.4" depth="0.02" color="#30587f"></a-box>
+          <a-box position="-10.2 0.65 -6.15" width="0.95" height="0.16" depth="0.9" material="src: #sofaTexture; repeat: 1 1; color: #69635a; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="-10.2 1.03 -5.83" width="0.95" height="0.62" depth="0.14" material="src: #sofaTexture; repeat: 1 1; color: #635e56; roughness: 0.9; metalness: 0.02"></a-box>
+
+          <!-- former office room -->
+          <a-box position="-3 0.72 -10.35" width="5.6" height="0.62" depth="1.9" material="src: #sofaTexture; repeat: 3 2; color: #807568; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="-3 1.14 -11.03" width="5.6" height="0.78" depth="0.3" material="src: #sofaTexture; repeat: 3 1; color: #74695d; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="0.95 0.72 -7.5" width="1.9" height="0.62" depth="4.9" material="src: #sofaTexture; repeat: 1 3; color: #807568; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="1.68 1.14 -7.5" width="0.3" height="0.78" depth="4.9" material="src: #sofaTexture; repeat: 1 3; color: #74695d; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="-3 0.5 -7.45" width="2.2" height="0.18" depth="1.25" material="src: #graniteTexture; repeat: 1 1; color: #d6d6d6; roughness: 0.42; metalness: 0.08"></a-box>
+          <a-box position="-6.2 0.84 -5.2" width="2.4" height="0.12" depth="1" material="src: #woodTexture; repeat: 2 1; color: #7a5c41; roughness: 0.86; metalness: 0.02"></a-box>
+          <a-box position="-7.3 0.42 -5.6" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="-5.1 0.42 -5.6" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="-7.3 0.42 -4.8" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="-5.1 0.42 -4.8" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="-6.2 1.01 -5.25" width="0.84" height="0.05" depth="0.56" color="#2f2f2f"></a-box>
+          <a-box position="-6.2 1.18 -5.5" width="0.84" height="0.5" depth="0.04" color="#151515"></a-box>
+          <a-box position="-6.2 1.18 -5.47" width="0.72" height="0.4" depth="0.02" color="#355e87"></a-box>
+          <a-box position="-7 0.65 -6.15" width="0.95" height="0.16" depth="0.9" material="src: #sofaTexture; repeat: 1 1; color: #69635a; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="-7 1.03 -5.83" width="0.95" height="0.62" depth="0.14" material="src: #sofaTexture; repeat: 1 1; color: #635e56; roughness: 0.9; metalness: 0.02"></a-box>
+
+          <!-- former bedroom room -->
+          <a-box position="9 0.72 8.2" width="6.3" height="0.62" depth="1.9" material="src: #sofaTexture; repeat: 3 2; color: #817668; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="9 1.14 8.88" width="6.3" height="0.78" depth="0.3" material="src: #sofaTexture; repeat: 3 1; color: #766b5e; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="13.75 0.72 3.5" width="1.9" height="0.62" depth="4.9" material="src: #sofaTexture; repeat: 1 3; color: #817668; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="14.48 1.14 3.5" width="0.3" height="0.78" depth="4.9" material="src: #sofaTexture; repeat: 1 3; color: #766b5e; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="9 0.5 3.45" width="2.35" height="0.18" depth="1.3" material="src: #graniteTexture; repeat: 1 1; color: #d8d8d8; roughness: 0.42; metalness: 0.08"></a-box>
+          <a-box position="4.7 0.84 0.95" width="2.5" height="0.12" depth="1" material="src: #woodTexture; repeat: 2 1; color: #7a5c41; roughness: 0.86; metalness: 0.02"></a-box>
+          <a-box position="3.55 0.42 0.55" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="5.85 0.42 0.55" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="3.55 0.42 1.35" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="5.85 0.42 1.35" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="4.7 1.01 0.9" width="0.88" height="0.05" depth="0.58" color="#2f2f2f"></a-box>
+          <a-box position="4.7 1.18 0.64" width="0.88" height="0.5" depth="0.04" color="#151515"></a-box>
+          <a-box position="4.7 1.18 0.67" width="0.75" height="0.4" depth="0.02" color="#355e87"></a-box>
+          <a-box position="3.9 0.65 -0.05" width="0.95" height="0.16" depth="0.9" material="src: #sofaTexture; repeat: 1 1; color: #69635a; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="3.9 1.03 0.27" width="0.95" height="0.62" depth="0.14" material="src: #sofaTexture; repeat: 1 1; color: #635e56; roughness: 0.9; metalness: 0.02"></a-box>
+
+          <!-- former bathroom room -->
+          <a-box position="9 0.72 -10.35" width="6.1" height="0.62" depth="1.9" material="src: #sofaTexture; repeat: 3 2; color: #7e7467; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="9 1.14 -11.03" width="6.1" height="0.78" depth="0.3" material="src: #sofaTexture; repeat: 3 1; color: #73695d; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="13.75 0.72 -7.5" width="1.9" height="0.62" depth="4.9" material="src: #sofaTexture; repeat: 1 3; color: #7e7467; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="14.48 1.14 -7.5" width="0.3" height="0.78" depth="4.9" material="src: #sofaTexture; repeat: 1 3; color: #73695d; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="9 0.5 -7.45" width="2.3" height="0.18" depth="1.3" material="src: #graniteTexture; repeat: 1 1; color: #d7d7d7; roughness: 0.42; metalness: 0.08"></a-box>
+          <a-box position="4.7 0.84 -5.2" width="2.5" height="0.12" depth="1" material="src: #woodTexture; repeat: 2 1; color: #7a5c41; roughness: 0.86; metalness: 0.02"></a-box>
+          <a-box position="3.55 0.42 -5.6" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="5.85 0.42 -5.6" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="3.55 0.42 -4.8" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="5.85 0.42 -4.8" width="0.12" height="0.84" depth="0.12" color="#2a2a2a"></a-box>
+          <a-box position="4.7 1.01 -5.25" width="0.88" height="0.05" depth="0.58" color="#2f2f2f"></a-box>
+          <a-box position="4.7 1.18 -5.5" width="0.88" height="0.5" depth="0.04" color="#151515"></a-box>
+          <a-box position="4.7 1.18 -5.47" width="0.75" height="0.4" depth="0.02" color="#355e87"></a-box>
+          <a-box position="3.9 0.65 -6.15" width="0.95" height="0.16" depth="0.9" material="src: #sofaTexture; repeat: 1 1; color: #69635a; roughness: 0.9; metalness: 0.02"></a-box>
+          <a-box position="3.9 1.03 -5.83" width="0.95" height="0.62" depth="0.14" material="src: #sofaTexture; repeat: 1 1; color: #635e56; roughness: 0.9; metalness: 0.02"></a-box>
+        </a-entity>
+
+        <a-entity id="legacy-nonliving-room-fixtures" visible="false">
+        <!-- kitchen furniture, appliances, utensils -->
+        <a-box position="-12.5 0.82 -11" width="8.6" height="1.2" depth="1.2" material="src: #concreteTexture; repeat: 5 1; color: #cccccc; roughness: 0.95; metalness: 0.02"></a-box>
+        <a-box position="-12.5 1.45 -11" width="8.8" height="0.12" depth="1.25" material="src: #graniteTexture; repeat: 4 1; color: #dfdfdf; roughness: 0.45; metalness: 0.07"></a-box>
+        <a-box position="-16 0.82 -7.6" width="1.2" height="1.2" depth="6.8" material="src: #concreteTexture; repeat: 1 3; color: #cccccc; roughness: 0.95; metalness: 0.02"></a-box>
+        <a-box position="-16 1.45 -7.6" width="1.25" height="0.12" depth="7" material="src: #graniteTexture; repeat: 1 3; color: #dfdfdf; roughness: 0.45; metalness: 0.07"></a-box>
+        <a-box position="-11.2 0.85 -7.6" width="3.8" height="1.3" depth="2" material="src: #concreteTexture; repeat: 2 1; color: #c8c8c8; roughness: 0.95; metalness: 0.02"></a-box>
+        <a-box position="-11.2 1.54 -7.6" width="4" height="0.14" depth="2.2" material="src: #graniteTexture; repeat: 2 1; color: #e0e0e0; roughness: 0.45; metalness: 0.07"></a-box>
+        <a-cylinder position="-12.6 0.38 -6.6" radius="0.32" height="0.62" color="#3a3a3a"></a-cylinder>
+        <a-cylinder position="-11.2 0.38 -6.6" radius="0.32" height="0.62" color="#3a3a3a"></a-cylinder>
+        <a-cylinder position="-9.8 0.38 -6.6" radius="0.32" height="0.62" color="#3a3a3a"></a-cylinder>
+        <a-box position="-15.8 1.72 -4.2" width="1.1" height="3.3" depth="1.1" color="#d5dbe1" material="roughness: 0.3; metalness: 0.22"></a-box>
+        <a-box position="-9.2 0.86 -11" width="1.5" height="1.2" depth="1.05" color="#2f2f2f"></a-box>
+        <a-cylinder position="-9.7 1.48 -11.15" radius="0.12" height="0.06" color="#0f0f0f"></a-cylinder>
+        <a-cylinder position="-9.2 1.48 -11.15" radius="0.12" height="0.06" color="#0f0f0f"></a-cylinder>
+        <a-cylinder position="-8.7 1.48 -11.15" radius="0.12" height="0.06" color="#0f0f0f"></a-cylinder>
+        <a-box position="-13.4 1.5 -10.95" width="1.4" height="0.09" depth="0.8" color="#b0b8be"></a-box>
+        <a-cylinder position="-13.4 1.58 -10.8" radius="0.05" height="0.28" color="#9aa2a8"></a-cylinder>
+        <a-box position="-13.22 1.7 -10.8" width="0.3" height="0.06" depth="0.06" color="#9aa2a8"></a-box>
+        <a-box position="-10 1.76 -11" width="0.9" height="0.45" depth="0.7" color="#252525"></a-box>
+        <a-cylinder position="-11.9 1.63 -7.2" radius="0.13" height="0.04" color="#f7f7f7"></a-cylinder>
+        <a-cylinder position="-11.4 1.63 -7.2" radius="0.13" height="0.04" color="#f7f7f7"></a-cylinder>
+        <a-cylinder position="-10.9 1.63 -7.2" radius="0.13" height="0.04" color="#f7f7f7"></a-cylinder>
+        <a-cylinder position="-10.2 1.64 -7.8" radius="0.16" height="0.12" color="#d9d2bf"></a-cylinder>
+        <a-box position="-10.2 1.72 -7.8" width="0.07" height="0.15" depth="0.07" color="#c8a675"></a-box>
+
+        <!-- added kitchen appliances and utensils -->
+        <!-- oven -->
+        <a-box position="-8.85 0.95 -9.55" width="1.55" height="1.35" depth="1.15" color="#3a3a3a" material="roughness: 0.55; metalness: 0.22"></a-box>
+        <a-box position="-8.85 1.52 -8.98" width="1.2" height="0.24" depth="0.04" color="#575757"></a-box>
+        <a-box position="-8.85 0.97 -8.98" width="1.1" height="0.76" depth="0.04" color="#101010"></a-box>
+        <a-cylinder position="-9.25 1.52 -8.99" radius="0.05" height="0.04" rotation="90 0 0" color="#1c1c1c"></a-cylinder>
+        <a-cylinder position="-8.85 1.52 -8.99" radius="0.05" height="0.04" rotation="90 0 0" color="#1c1c1c"></a-cylinder>
+        <a-cylinder position="-8.45 1.52 -8.99" radius="0.05" height="0.04" rotation="90 0 0" color="#1c1c1c"></a-cylinder>
+
+        <!-- bigger stove -->
+        <a-box position="-12.45 1.58 -10.98" width="2.55" height="0.06" depth="1.05" color="#272727" material="roughness: 0.35; metalness: 0.2"></a-box>
+        <a-cylinder position="-13.05 1.62 -11.25" radius="0.16" height="0.04" color="#111111"></a-cylinder>
+        <a-cylinder position="-11.85 1.62 -11.25" radius="0.16" height="0.04" color="#111111"></a-cylinder>
+        <a-cylinder position="-13.05 1.62 -10.72" radius="0.16" height="0.04" color="#111111"></a-cylinder>
+        <a-cylinder position="-11.85 1.62 -10.72" radius="0.16" height="0.04" color="#111111"></a-cylinder>
+
+        <!-- blender -->
+        <a-cylinder position="-12.6 1.73 -7.55" radius="0.22" height="0.24" color="#2f2f2f"></a-cylinder>
+        <a-cylinder position="-12.6 2.1 -7.55" radius="0.16" height="0.62" color="#d9efff" material="opacity: 0.58; transparent: true; roughness: 0.08; metalness: 0.08"></a-cylinder>
+        <a-cone position="-12.6 2.47 -7.55" radius-bottom="0.17" radius-top="0.04" height="0.16" color="#d8d8d8"></a-cone>
+        <a-box position="-12.6 1.73 -7.31" width="0.06" height="0.08" depth="0.03" color="#dadada"></a-box>
+
+        <!-- knife block and knives -->
+        <a-box position="-15.4 1.68 -10.62" width="0.25" height="0.46" depth="0.2" material="src: #woodTexture; repeat: 1 1; color: #7a5c44; roughness: 0.85; metalness: 0.02"></a-box>
+        <a-box position="-15.46 1.93 -10.62" width="0.04" height="0.22" depth="0.04" color="#202020"></a-box>
+        <a-box position="-15.46 2.07 -10.62" width="0.015" height="0.25" depth="0.05" color="#d3d7dc"></a-box>
+        <a-box position="-15.39 1.95 -10.57" width="0.04" height="0.24" depth="0.04" color="#202020"></a-box>
+        <a-box position="-15.39 2.1 -10.57" width="0.015" height="0.27" depth="0.05" color="#d3d7dc"></a-box>
+        <a-box position="-15.33 1.92 -10.67" width="0.04" height="0.21" depth="0.04" color="#202020"></a-box>
+        <a-box position="-15.33 2.05 -10.67" width="0.015" height="0.23" depth="0.05" color="#d3d7dc"></a-box>
+
+        <!-- frying pans -->
+        <a-cylinder position="-12.25 1.63 -10.86" radius="0.25" height="0.05" color="#1f1f1f"></a-cylinder>
+        <a-box position="-11.97 1.64 -10.86" width="0.38" height="0.03" depth="0.06" color="#262626"></a-box>
+        <a-cylinder position="-11.45 1.63 -10.76" radius="0.22" height="0.05" color="#252525"></a-cylinder>
+        <a-box position="-11.2 1.64 -10.76" width="0.32" height="0.03" depth="0.05" color="#2a2a2a"></a-box>
+
+        <!-- fruits and foods -->
+        <a-cylinder position="-14.6 1.6 -10.95" radius="0.37" height="0.12" color="#e8e8e8"></a-cylinder>
+        <a-sphere position="-14.74 1.71 -11.02" radius="0.1" color="#d64242"></a-sphere>
+        <a-sphere position="-14.48 1.72 -10.9" radius="0.1" color="#f29a2e"></a-sphere>
+        <a-sphere position="-14.64 1.73 -10.78" radius="0.1" color="#9cca48"></a-sphere>
+        <a-sphere position="-14.52 1.72 -11.08" radius="0.09" color="#f0d44f"></a-sphere>
+        <a-torus position="-14.82 1.72 -10.86" radius="0.1" radius-tubular="0.03" rotation="84 12 8" color="#f1d24a"></a-torus>
+
+        <a-cylinder position="-10.5 1.6 -7.05" radius="0.42" height="0.1" color="#f1f1f1"></a-cylinder>
+        <a-sphere position="-10.66 1.71 -7.02" radius="0.08" color="#7b3fa8"></a-sphere>
+        <a-sphere position="-10.55 1.73 -7.12" radius="0.08" color="#7b3fa8"></a-sphere>
+        <a-sphere position="-10.43 1.71 -6.99" radius="0.08" color="#7b3fa8"></a-sphere>
+        <a-sphere position="-10.57 1.72 -6.89" radius="0.08" color="#7b3fa8"></a-sphere>
+        <a-sphere position="-10.36 1.7 -7.08" radius="0.09" color="#d94d3f"></a-sphere>
+        <a-sphere position="-10.73 1.7 -6.9" radius="0.09" color="#f0a24b"></a-sphere>
+
+        <a-box position="-9.95 1.63 -10.46" width="0.6" height="0.2" depth="0.28" color="#c9985e"></a-box>
+        <a-box position="-9.62 1.63 -10.46" width="0.26" height="0.18" depth="0.24" color="#f2ddb0"></a-box>
+        <a-cylinder position="-9.3 1.63 -10.46" radius="0.1" height="0.08" color="#f6f6f2"></a-cylinder>
+        <a-cylinder position="-9.15 1.63 -10.46" radius="0.1" height="0.08" color="#f6f6f2"></a-cylinder>
+
+        <a-box position="-15.95 1.53 -8.2" width="0.95" height="0.04" depth="0.42" material="src: #woodTexture; repeat: 1 1; color: #7e5f43; roughness: 0.86; metalness: 0.02"></a-box>
+        <a-cone position="-16.15 1.64 -8.23" radius-bottom="0.05" radius-top="0.01" height="0.18" color="#e47f2f" rotation="0 0 -35"></a-cone>
+        <a-cone position="-16 1.64 -8.18" radius-bottom="0.05" radius-top="0.01" height="0.18" color="#e47f2f" rotation="0 0 -25"></a-cone>
+        <a-cylinder position="-15.78 1.61 -8.2" radius="0.06" height="0.22" rotation="0 0 90" color="#3e8f4c"></a-cylinder>
+        <a-cylinder position="-15.62 1.61 -8.2" radius="0.06" height="0.22" rotation="0 0 90" color="#4ea05d"></a-cylinder>
+
+        <!-- office furniture and devices -->
+        <!-- big office desk -->
+        <a-box position="-3 0.87 -9" width="6.5" height="0.14" depth="2.2" material="src: #woodTexture; repeat: 4 2; color: #785a40; roughness: 0.84; metalness: 0.02"></a-box>
+        <a-box position="-5.95 0.44 -10" width="0.18" height="0.86" depth="0.18" color="#2e2e2e"></a-box>
+        <a-box position="-0.05 0.44 -10" width="0.18" height="0.86" depth="0.18" color="#2e2e2e"></a-box>
+        <a-box position="-5.95 0.44 -8" width="0.18" height="0.86" depth="0.18" color="#2e2e2e"></a-box>
+        <a-box position="-0.05 0.44 -8" width="0.18" height="0.86" depth="0.18" color="#2e2e2e"></a-box>
+
+        <!-- laptop on desk -->
+        <a-box position="-2.8 1.04 -9.1" width="1.15" height="0.06" depth="0.75" color="#303030"></a-box>
+        <a-box position="-2.8 1.27 -9.43" width="1.15" height="0.7" depth="0.05" color="#151515"></a-box>
+        <a-box position="-2.8 1.27 -9.39" width="0.98" height="0.54" depth="0.02" color="#2e4e77"></a-box>
+        <a-cylinder position="-2.8 1.06 -9.45" radius="0.04" height="1.05" rotation="0 90 0" color="#202020"></a-cylinder>
+
+        <!-- chair for desk -->
+        <a-box position="-3 0.68 -7.1" width="1.25" height="0.18" depth="1.1" material="src: #sofaTexture; repeat: 1 1; color: #6a645c; roughness: 0.9; metalness: 0.02"></a-box>
+        <a-box position="-3 1.18 -6.65" width="1.25" height="0.82" depth="0.18" material="src: #sofaTexture; repeat: 1 1; color: #666159; roughness: 0.9; metalness: 0.02"></a-box>
+        <a-cylinder position="-3.4 0.36 -6.75" radius="0.07" height="0.5" color="#2f2f2f"></a-cylinder>
+        <a-cylinder position="-2.6 0.36 -6.75" radius="0.07" height="0.5" color="#2f2f2f"></a-cylinder>
+        <a-cylinder position="-3.4 0.36 -7.45" radius="0.07" height="0.5" color="#2f2f2f"></a-cylinder>
+        <a-cylinder position="-2.6 0.36 -7.45" radius="0.07" height="0.5" color="#2f2f2f"></a-cylinder>
+
+        <!-- bedroom furniture -->
+        <a-box position="8.8 0.74 3.4" width="6.8" height="0.68" depth="4.6" material="src: #woodTexture; repeat: 4 2; color: #71553e; roughness: 0.84; metalness: 0.02"></a-box>
+        <a-box position="8.8 1.22 3.4" width="6.4" height="0.34" depth="4.2" color="#f5f5f5" material="roughness: 0.92; metalness: 0"></a-box>
+        <a-box position="8.8 1.46 3.2" width="6.3" height="0.18" depth="3.3" material="src: #sofaTexture; repeat: 3 2; color: #b2a18f; roughness: 0.94; metalness: 0"></a-box>
+        <a-box position="7.5 1.58 5.1" width="1.2" height="0.22" depth="0.62" color="#f2f2f2"></a-box>
+        <a-box position="10.1 1.58 5.1" width="1.2" height="0.22" depth="0.62" color="#f2f2f2"></a-box>
+        <a-box position="8.8 1.95 5.75" width="6.6" height="1.35" depth="0.22" material="src: #sofaTexture; repeat: 3 1; color: #877a6f; roughness: 0.9; metalness: 0.02"></a-box>
+        <a-box position="5.2 0.78 4.9" width="1.4" height="0.75" depth="1.1" material="src: #woodTexture; repeat: 1 1; color: #775940; roughness: 0.86; metalness: 0.02"></a-box>
+        <a-box position="12.4 0.78 4.9" width="1.4" height="0.75" depth="1.1" material="src: #woodTexture; repeat: 1 1; color: #775940; roughness: 0.86; metalness: 0.02"></a-box>
+        <a-cylinder position="5.2 1.34 4.9" radius="0.05" height="0.55" color="#d6d6d6"></a-cylinder>
+        <a-sphere position="5.2 1.7 4.9" radius="0.18" color="#fff1d8"></a-sphere>
+        <a-cylinder position="12.4 1.34 4.9" radius="0.05" height="0.55" color="#d6d6d6"></a-cylinder>
+        <a-sphere position="12.4 1.7 4.9" radius="0.18" color="#fff1d8"></a-sphere>
+        <a-box position="14.7 1.85 7.1" width="2.2" height="3.3" depth="2.2" material="src: #woodTexture; repeat: 2 3; color: #6f543d; roughness: 0.85; metalness: 0.02"></a-box>
+        <a-box position="14.7 1.85 5.6" width="2.2" height="0.2" depth="0.08" color="#d9d3ca"></a-box>
+
+        <!-- bathroom furniture and fixtures -->
+        <!-- cabinets for storing -->
+        <a-box position="14.8 1.55 -10.8" width="1.9" height="3.1" depth="1.1" material="src: #woodTexture; repeat: 2 3; color: #6f543d; roughness: 0.85; metalness: 0.02"></a-box>
+        <a-box position="14.8 2.45 -10.26" width="1.7" height="0.08" depth="0.06" color="#cdb89f"></a-box>
+        <a-box position="14.8 1.55 -10.26" width="1.7" height="0.08" depth="0.06" color="#cdb89f"></a-box>
+        <a-box position="14.8 0.75 -10.26" width="1.7" height="0.08" depth="0.06" color="#cdb89f"></a-box>
+        <a-box position="6.4 3.05 -11.45" width="4.2" height="1.1" depth="0.6" material="src: #concreteTexture; repeat: 3 1; color: #d7d7d7; roughness: 0.95; metalness: 0.02"></a-box>
+
+        <!-- sink with mirror -->
+        <a-box position="5.2 0.92 -5.2" width="3.2" height="1.15" depth="1.2" material="src: #concreteTexture; repeat: 2 1; color: #d5d5d5; roughness: 0.95; metalness: 0.02"></a-box>
+        <a-box position="5.2 1.56 -5.2" width="3.35" height="0.12" depth="1.25" material="src: #graniteTexture; repeat: 2 1; color: #e2e2e2; roughness: 0.45; metalness: 0.06"></a-box>
+        <a-cylinder position="4.55 1.62 -5.2" radius="0.26" height="0.07" color="#ececec"></a-cylinder>
+        <a-cylinder position="4.55 1.76 -5.2" radius="0.05" height="0.25" color="#b8bcc1"></a-cylinder>
+        <a-box position="5.2 2.45 -4.56" width="2.4" height="1.65" depth="0.08" material="color: #c4dcf0; opacity: 0.34; transparent: true; roughness: 0.03; metalness: 0.2"></a-box>
+
+        <!-- toilet -->
+        <a-cylinder position="11.5 0.58 -6.05" radius="0.48" height="0.62" color="#f3f3f3"></a-cylinder>
+        <a-box position="11.5 0.95 -6.05" width="0.95" height="0.15" depth="1.05" color="#efefef"></a-box>
+        <a-box position="11.5 1.35 -5.55" width="1.05" height="0.8" depth="0.38" color="#f1f1f1"></a-box>
+        <a-box position="11.5 1.53 -5.37" width="0.85" height="0.08" depth="0.05" color="#d6d6d6"></a-box>
+
+        <!-- shower -->
+        <a-box position="13.35 1.45 -7.2" width="0.08" height="2.9" depth="4.2" material="color: #b7dcff; opacity: 0.32; transparent: true; roughness: 0.04; metalness: 0.2"></a-box>
+        <a-box position="11.25 0.02 -7.2" width="4.2" height="0.04" depth="4.2" color="#d8e1e8"></a-box>
+        <a-cylinder position="12.9 2.8 -5.4" radius="0.05" height="0.6" color="#aeb5bb"></a-cylinder>
+        <a-box position="12.9 2.52 -5.2" width="0.08" height="0.08" depth="0.22" color="#aeb5bb"></a-box>
+
+        <!-- bathtub -->
+        <a-box position="8.8 0.72 -10.7" width="5.8" height="0.95" depth="2.4" color="#f5f5f5" material="roughness: 0.9; metalness: 0.02"></a-box>
+        <a-box position="8.8 0.95 -10.7" width="4.8" height="0.45" depth="1.6" color="#e8e8e8" material="roughness: 0.9; metalness: 0.02"></a-box>
+        <a-cylinder position="6.3 1.45 -9.9" radius="0.04" height="0.9" color="#b0b0b0"></a-cylinder>
+        <a-box position="6.72 1.45 -9.9" width="0.85" height="0.06" depth="0.08" color="#f0f0f0"></a-box>
+        </a-entity>
+      </a-entity>
+
+      <!-- Large rectangular swimming pool behind the house -->
+      <a-entity id="back-swimming-pool" position="-20 0.2 -72">
+        <!-- pool surround deck -->
+        <a-box position="0 0.08 -13" width="48" height="0.12" depth="6" material="src: #graniteTexture; repeat: 20 4; color: #e7e2da; roughness: 0.9; metalness: 0.02" shadow="receive: true"></a-box>
+        <a-box position="0 0.08 13" width="48" height="0.12" depth="6" material="src: #graniteTexture; repeat: 20 4; color: #e7e2da; roughness: 0.9; metalness: 0.02" shadow="receive: true"></a-box>
+        <a-box position="-21 0.08 0" width="6" height="0.12" depth="20" material="src: #graniteTexture; repeat: 4 8; color: #e7e2da; roughness: 0.9; metalness: 0.02" shadow="receive: true"></a-box>
+        <a-box position="21 0.08 0" width="6" height="0.12" depth="20" material="src: #graniteTexture; repeat: 4 8; color: #e7e2da; roughness: 0.9; metalness: 0.02" shadow="receive: true"></a-box>
+        <a-box position="0 0.16 -10.3" width="37.2" height="0.08" depth="0.64" material="src: #poolTileTexture; repeat: 16 2; color: #cfe6f4; roughness: 0.76; metalness: 0.04"></a-box>
+        <a-box position="0 0.16 10.3" width="37.2" height="0.08" depth="0.64" material="src: #poolTileTexture; repeat: 16 2; color: #cfe6f4; roughness: 0.76; metalness: 0.04"></a-box>
+        <a-box position="-18.3 0.16 0" width="0.64" height="0.08" depth="20.6" material="src: #poolTileTexture; repeat: 2 10; color: #cfe6f4; roughness: 0.76; metalness: 0.04"></a-box>
+        <a-box position="18.3 0.16 0" width="0.64" height="0.08" depth="20.6" material="src: #poolTileTexture; repeat: 2 10; color: #cfe6f4; roughness: 0.76; metalness: 0.04"></a-box>
+
+        <!-- tiled rectangular pool body -->
+        <a-box position="-18  -1.9 0" width="0.48" height="3.8" depth="20.48" material="src: #poolTileTexture; repeat: 2 4; color: #8ec5df; roughness: 0.78; metalness: 0.04"></a-box>
+        <a-box position="18  -1.9 0" width="0.48" height="3.8" depth="20.48" material="src: #poolTileTexture; repeat: 2 4; color: #8ec5df; roughness: 0.78; metalness: 0.04"></a-box>
+        <a-box position="0 -1.9 -10" width="36" height="3.8" depth="0.48" material="src: #poolTileTexture; repeat: 16 4; color: #8ec5df; roughness: 0.78; metalness: 0.04"></a-box>
+        <a-box position="0 -1.9 10" width="36" height="3.8" depth="0.48" material="src: #poolTileTexture; repeat: 16 4; color: #8ec5df; roughness: 0.78; metalness: 0.04"></a-box>
+        <a-box position="0 -3.82 0" width="36.4" height="0.08" depth="20.4" material="src: #poolTileTexture; repeat: 20 12; color: #6ea7c7; roughness: 0.86; metalness: 0.02" shadow="receive: true"></a-box>
+
+        <!-- deeper rectangular central hole -->
+        <a-box position="-4.8 -4.7 0" width="0.4" height="1.8" depth="6.4" material="src: #poolTileTexture; repeat: 1 2; color: #5e95b8; roughness: 0.8; metalness: 0.03"></a-box>
+        <a-box position="4.8 -4.7 0" width="0.4" height="1.8" depth="6.4" material="src: #poolTileTexture; repeat: 1 2; color: #5e95b8; roughness: 0.8; metalness: 0.03"></a-box>
+        <a-box position="0 -4.7 -3" width="9.6" height="1.8" depth="0.4" material="src: #poolTileTexture; repeat: 6 2; color: #5e95b8; roughness: 0.8; metalness: 0.03"></a-box>
+        <a-box position="0 -4.7 3" width="9.6" height="1.8" depth="0.4" material="src: #poolTileTexture; repeat: 6 2; color: #5e95b8; roughness: 0.8; metalness: 0.03"></a-box>
+        <a-box position="0 -5.62 0" width="9.8" height="0.08" depth="6.6" material="src: #poolTileTexture; repeat: 6 4; color: #4c82a3; roughness: 0.88; metalness: 0.02"></a-box>
+
+        <!-- water volume -->
+        <a-box position="0 -1.9 0" width="35.2" height="3.8" depth="19.2" material="src: #poolWaterTexture; repeat: 16 9; color: #3fa9f5; transparent: true; opacity: 0.48; roughness: 0.09; metalness: 0.1; side: double"></a-box>
+        <a-box position="0 -4.7 0" width="9" height="1.8" depth="5.8" material="src: #poolWaterTexture; repeat: 6 4; color: #2f8edd; transparent: true; opacity: 0.42; roughness: 0.1; metalness: 0.1; side: double"></a-box>
+
+        <!-- water physics-like surface waves -->
+        <a-ocean
+          position="0 0.14 0"
+          width="35.2"
+          depth="19.2"
+          density="68"
+          amplitude="0.09"
+          amplitude-variance="0.06"
+          speed="1.3"
+          speed-variance="0.45"
+          color="#2f9ff2"
+          opacity="0.76"
+          material="src: #poolWaterTexture; repeat: 18 10; transparent: true; roughness: 0.04; metalness: 0.14; side: double"
+        ></a-ocean>
+
+        <!-- underwater glow -->
+        <a-entity position="0 -1.7 0" light="type: point; intensity: 0.85; distance: 20; decay: 2; color: #93ebff"></a-entity>
+
+        <!-- pool side chairs and umbrella -->
+        <a-entity position="-9.5 0 15.2" rotation="0 -12 0" scale="1.25 1.25 1.25">
+          <a-box position="0 0.34 0" width="3.2" height="0.14" depth="1.2" color="#f2f4f6"></a-box>
+          <a-box position="-1.45 0.64 0" width="0.16" height="0.66" depth="1.2" color="#f2f4f6" rotation="0 0 -28"></a-box>
+          <a-cylinder position="1.45 0.17 0.5" radius="0.05" height="0.28" color="#7f8489"></a-cylinder>
+          <a-cylinder position="1.45 0.17 -0.5" radius="0.05" height="0.28" color="#7f8489"></a-cylinder>
+          <a-cylinder position="-1.45 0.17 0.5" radius="0.05" height="0.28" color="#7f8489"></a-cylinder>
+          <a-cylinder position="-1.45 0.17 -0.5" radius="0.05" height="0.28" color="#7f8489"></a-cylinder>
+        </a-entity>
+        <a-entity position="-3.8 0 14.9" rotation="0 -6 0" scale="1.25 1.25 1.25">
+          <a-box position="0 0.34 0" width="3.2" height="0.14" depth="1.2" color="#f2f4f6"></a-box>
+          <a-box position="-1.45 0.64 0" width="0.16" height="0.66" depth="1.2" color="#f2f4f6" rotation="0 0 -28"></a-box>
+          <a-cylinder position="1.45 0.17 0.5" radius="0.05" height="0.28" color="#7f8489"></a-cylinder>
+          <a-cylinder position="1.45 0.17 -0.5" radius="0.05" height="0.28" color="#7f8489"></a-cylinder>
+          <a-cylinder position="-1.45 0.17 0.5" radius="0.05" height="0.28" color="#7f8489"></a-cylinder>
+          <a-cylinder position="-1.45 0.17 -0.5" radius="0.05" height="0.28" color="#7f8489"></a-cylinder>
+        </a-entity>
+        <a-entity position="6.8 0 15.4" rotation="0 8 0" scale="1.25 1.25 1.25">
+          <a-box position="0 0.34 0" width="3.2" height="0.14" depth="1.2" color="#f2f4f6"></a-box>
+          <a-box position="-1.45 0.64 0" width="0.16" height="0.66" depth="1.2" color="#f2f4f6" rotation="0 0 -28"></a-box>
+          <a-cylinder position="1.45 0.17 0.5" radius="0.05" height="0.28" color="#7f8489"></a-cylinder>
+          <a-cylinder position="1.45 0.17 -0.5" radius="0.05" height="0.28" color="#7f8489"></a-cylinder>
+          <a-cylinder position="-1.45 0.17 0.5" radius="0.05" height="0.28" color="#7f8489"></a-cylinder>
+          <a-cylinder position="-1.45 0.17 -0.5" radius="0.05" height="0.28" color="#7f8489"></a-cylinder>
+        </a-entity>
+        <a-cylinder position="11.5 1.6 14.8" radius="0.08" height="3.2" color="#f3f3f3"></a-cylinder>
+        <a-cone position="11.5 3.42 14.8" radius-bottom="2.4" radius-top="0.2" height="1.05" color="#ffefe2"></a-cone>
+        <a-torus position="11.5 2.9 14.8" radius="2.2" radius-tubular="0.03" rotation="90 0 0" color="#d76f5e"></a-torus>
+      </a-entity>
+
+      <!-- Outdoor garage with parked car -->
+      <a-entity id="garage-zone">
+        <a-box
+          position="44 0.1 63"
+          width="12"
+          height="0.18"
+          depth="88"
+          material="src: #roadTexture; repeat: 3 19; color: #666666; roughness: 1; metalness: 0.02"
+          shadow="receive: true"
+        ></a-box>
+
+        <a-entity id="front-garage" position="44 0 84">
+          <a-box
+            position="0 0.06 -7"
+            width="20"
+            height="0.12"
+            depth="42"
+            material="src: #roadTexture; repeat: 5 9; color: #5e5e5e; roughness: 1; metalness: 0"
+            shadow="receive: true"
+          ></a-box>
+          <a-box position="-9.9 6.2 -7" width="0.35" height="12.4" depth="42" color="#cec8bd" shadow="cast: true; receive: true"></a-box>
+          <a-box position="9.9 6.2 -7" width="0.35" height="12.4" depth="42" color="#cec8bd" shadow="cast: true; receive: true"></a-box>
+          <a-box position="0 6.2 -27.85" width="20" height="12.4" depth="0.35" color="#cec8bd" shadow="cast: true; receive: true"></a-box>
+          <a-box position="-9 6.2 13.55" width="0.3" height="12.4" depth="0.9" color="#cec8bd"></a-box>
+          <a-box position="9 6.2 13.55" width="0.3" height="12.4" depth="0.9" color="#cec8bd"></a-box>
+          <a-box position="0 12.7 -7" width="20.5" height="0.6" depth="42.5" color="#ded8cf" shadow="cast: true; receive: true"></a-box>
+          <a-box position="0 11.7 13.9" width="20" height="1.5" depth="0.35" color="#ded8cf"></a-box>
+          <a-text value="GARAGE" position="0 9.8 13.65" align="center" color="#5a5248" width="15"></a-text>
+          <a-entity position="0 11.5 -7" light="type: point; intensity: 0.95; distance: 34; decay: 2; color: #fff1d2"></a-entity>
+
+          <a-entity
+            gltf-model="#modernCarModel"
+            position="0 0.07 2.8"
+            rotation="0 180 0"
+            scale="4 4 4"
+            shadow="cast: true; receive: true"
+          ></a-entity>
+        </a-entity>
+      </a-entity>
+
+      <!-- 3D model trees around the estate -->
+      <a-entity gltf-model="#estateTreeModel" position="-58 0 -52" rotation="0 20 0" scale="2.4 2.4 2.4" shadow="cast: true; receive: true"></a-entity>
+      <a-entity gltf-model="#estateTreeModel" position="-44 0 -58" rotation="0 110 0" scale="3 3 3" shadow="cast: true; receive: true"></a-entity>
+      <a-entity gltf-model="#estateTreeModel" position="14 0 -63" rotation="0 45 0" scale="2.8 2.8 2.8" shadow="cast: true; receive: true"></a-entity>
+      <a-entity gltf-model="#estateTreeModel" position="18 0 -60" rotation="0 200 0" scale="3.2 3.2 3.2" shadow="cast: true; receive: true"></a-entity>
+      <a-entity gltf-model="#estateTreeModel" position="44 0 -58" rotation="0 75 0" scale="2.6 2.6 2.6" shadow="cast: true; receive: true"></a-entity>
+      <a-entity gltf-model="#estateTreeModel" position="58 0 -52" rotation="0 150 0" scale="2.3 2.3 2.3" shadow="cast: true; receive: true"></a-entity>
+
+      <a-entity gltf-model="#estateTreeModel" position="-60 0 -16" rotation="0 95 0" scale="2.5 2.5 2.5" shadow="cast: true; receive: true"></a-entity>
+      <a-entity gltf-model="#estateTreeModel" position="-60 0 18" rotation="0 260 0" scale="2.2 2.2 2.2" shadow="cast: true; receive: true"></a-entity>
+      <a-entity gltf-model="#estateTreeModel" position="-56 0 46" rotation="0 330 0" scale="2.4 2.4 2.4" shadow="cast: true; receive: true"></a-entity>
+      <a-entity gltf-model="#estateTreeModel" position="56 0 46" rotation="0 130 0" scale="2.6 2.6 2.6" shadow="cast: true; receive: true"></a-entity>
+      <a-entity gltf-model="#estateTreeModel" position="60 0 18" rotation="0 295 0" scale="2.3 2.3 2.3" shadow="cast: true; receive: true"></a-entity>
+      <a-entity gltf-model="#estateTreeModel" position="60 0 -16" rotation="0 25 0" scale="2.5 2.5 2.5" shadow="cast: true; receive: true"></a-entity>
+
+     
+      <!-- Street lights -->
+      <a-entity position="-12 0 -28">
+        <a-cylinder position="0 2 0" radius="0.08" height="4" color="#e9e9e9"></a-cylinder>
+        <a-sphere position="0 4.2 0" radius="0.22" color="#fff8cf"></a-sphere>
+      </a-entity>
+      <a-entity position="12 0 -28">
+        <a-cylinder position="0 2 0" radius="0.08" height="4" color="#e9e9e9"></a-cylinder>
+        <a-sphere position="0 4.2 0" radius="0.22" color="#fff8cf"></a-sphere>
+      </a-entity>
+      <a-entity position="-12 0 20">
+        <a-cylinder position="0 2 0" radius="0.08" height="4" color="#e9e9e9"></a-cylinder>
+        <a-sphere position="0 4.2 0" radius="0.22" color="#fff8cf"></a-sphere>
+      </a-entity>
+      <a-entity position="12 0 20">
+        <a-cylinder position="0 2 0" radius="0.08" height="4" color="#e9e9e9"></a-cylinder>
+        <a-sphere position="0 4.2 0" radius="0.22" color="#fff8cf"></a-sphere>
+      </a-entity>
+    </a-scene>
+  </body>
+</html>
